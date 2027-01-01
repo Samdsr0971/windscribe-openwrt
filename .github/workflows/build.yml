@@ -28,8 +28,8 @@ jobs:
         run: bash ./build-ipk.sh
       - name: Verify ipk contents
         run: |
-          ar t luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk
-          mkdir -p /tmp/ipk && cd /tmp/ipk && ar x $GITHUB_WORKSPACE/luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk
+          tar tzf luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk
+          mkdir -p /tmp/ipk && cd /tmp/ipk && tar xzf $GITHUB_WORKSPACE/luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk
           tar tzf data.tar.gz | grep -E 'windscribe-ctl|overview.js|init.d/windscribe'
           tar xzf data.tar.gz ./usr/bin/windscribe-ctl
           file usr/bin/windscribe-ctl | grep -i aarch64
