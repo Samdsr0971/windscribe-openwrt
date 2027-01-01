@@ -15,6 +15,4 @@
 
 پیش‌نیاز: kmod-wireguard, wireguard-tools, openvpn-openssl, ca-bundle, jsonfilter
 
-SHA-256 فایل: `88a1eaaf1891792846c7a6b3c63fe1a77316bcbfcf535f771a9fa3ced4fc0ff7`
-
 ⚠️ هنوز روی برد واقعی تست نشده است؛ اولین تست با رضا است. کنار Narcic فقط با بکاپ تنظیمات و تست یکی‌یکی نصب شود، چون می‌تواند با گارد/مسیریابی فعلی تداخل کند.
