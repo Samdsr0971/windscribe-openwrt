@@ -25,7 +25,7 @@ jobs:
           /tmp/windscribe-ctl locations | grep Dallas
           /tmp/windscribe-ctl status | grep '"logged_in": true'
       - name: Build ipk (aarch64)
-        run: ./build-ipk.sh
+        run: bash ./build-ipk.sh
       - name: Verify ipk contents
         run: |
           ar t luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk
