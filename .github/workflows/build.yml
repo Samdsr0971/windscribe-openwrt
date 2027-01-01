@@ -1,0 +1,41 @@
+name: Build Windscribe OpenWrt
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+      - name: Vet and mock-API test
+        run: |
+          cd engine && go vet ./...
+          go build -o /tmp/windscribe-ctl .
+          cd .. && python3 tests/mock_api.py &
+          sleep 1
+          export WS_STATE_DIR=/tmp/ws-state WS_RUN_DIR=/tmp/ws-run
+          export WS_API_BASE=http://127.0.0.1:18099 WS_ASSET_BASE=http://127.0.0.1:18099
+          /tmp/windscribe-ctl login reza secret
+          /tmp/windscribe-ctl locations | grep Dallas
+          /tmp/windscribe-ctl status | grep '"logged_in": true'
+      - name: Build ipk (aarch64)
+        run: ./build-ipk.sh
+      - name: Verify ipk contents
+        run: |
+          ar t luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk
+          mkdir -p /tmp/ipk && cd /tmp/ipk && ar x $GITHUB_WORKSPACE/luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk
+          tar tzf data.tar.gz | grep -E 'windscribe-ctl|overview.js|init.d/windscribe'
+          tar xzf data.tar.gz ./usr/bin/windscribe-ctl
+          file usr/bin/windscribe-ctl | grep -i aarch64
+      - name: Publish Release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk --title "Windscribe for OpenWrt v1.0.0" --notes-file RELEASE_NOTES.md --latest || gh release upload v1.0.0 luci-app-windscribe_1.0.0_aarch64_cortex-a53.ipk --clobber
+          gh release edit v1.0.0 --title "Windscribe for OpenWrt v1.0.0" --notes-file RELEASE_NOTES.md --latest
