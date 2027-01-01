@@ -1,0 +1,8 @@
+{
+	"admin/services/windscribe": {
+		"title": "Windscribe",
+		"order": 60,
+		"action": { "type": "view", "path": "windscribe/overview" },
+		"depends": { "acl": [ "luci-app-windscribe" ] }
+	}
+}

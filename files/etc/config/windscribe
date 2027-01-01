@@ -1,0 +1,6 @@
+config windscribe 'main'
+	option enabled '0'
+	option location 'US Central'
+	option city 'Dallas'
+	option protocol 'wireguard'
+	option port '443'

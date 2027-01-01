@@ -1,0 +1,40 @@
+#!/bin/sh
+case "$1" in
+list)
+	echo '{"status":{},"locations":{},"login":{"username":"str","password":"str","code2fa":"str"},"connect":{"location":"str","city":"str","protocol":"str","port":"str"},"disconnect":{},"logout":{}}'
+	;;
+call)
+	case "$2" in
+	status) /usr/bin/windscribe-ctl status ;;
+	locations) echo "{\"locations\":$(/usr/bin/windscribe-ctl locations --json)}" ;;
+	login)
+		read input
+		user=$(echo "$input" | jsonfilter -e '@.username')
+		pass=$(echo "$input" | jsonfilter -e '@.password')
+		code=$(echo "$input" | jsonfilter -e '@.code2fa')
+		out=$(/usr/bin/windscribe-ctl login "$user" "$pass" "$code" 2>&1)
+		echo "{\"result\":\"$out\"}" ;;
+	connect)
+		read input
+		loc=$(echo "$input" | jsonfilter -e '@.location')
+		city=$(echo "$input" | jsonfilter -e '@.city')
+		proto=$(echo "$input" | jsonfilter -e '@.protocol')
+		port=$(echo "$input" | jsonfilter -e '@.port')
+		uci set windscribe.main.enabled=1
+		uci set windscribe.main.location="$loc"
+		uci set windscribe.main.city="$city"
+		uci set windscribe.main.protocol="$proto"
+		uci set windscribe.main.port="${port:-443}"
+		uci commit windscribe
+		out=$(/usr/bin/windscribe-ctl connect --location "$loc" --city "$city" --protocol "$proto" --port "${port:-443}" 2>&1)
+		echo "{\"result\":\"$out\"}" ;;
+	disconnect)
+		uci set windscribe.main.enabled=0; uci commit windscribe
+		out=$(/usr/bin/windscribe-ctl disconnect 2>&1)
+		echo "{\"result\":\"$out\"}" ;;
+	logout)
+		out=$(/usr/bin/windscribe-ctl logout 2>&1)
+		echo "{\"result\":\"$out\"}" ;;
+	esac
+	;;
+esac

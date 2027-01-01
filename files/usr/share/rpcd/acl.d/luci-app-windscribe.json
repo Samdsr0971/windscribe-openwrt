@@ -1,0 +1,7 @@
+{
+	"luci-app-windscribe": {
+		"description": "Windscribe engine control",
+		"read": { "ubus": { "windscribe": [ "status", "locations" ] } },
+		"write": { "ubus": { "windscribe": [ "login", "connect", "disconnect", "logout" ] } }
+	}
+}
