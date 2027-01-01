@@ -2,7 +2,7 @@
 # Build windscribe-openwrt ipk for aarch64 (NanoPi R2S, OpenWrt/Kwrt 25.12).
 set -e
 VERSION="${VERSION:-1.0.0}"
-ARCH="${ARCH:-aarch64_cortex-a53}"
+ARCH="${ARCH:-aarch64_generic}"
 cd "$(dirname "$0")"
 rm -rf build && mkdir -p build/data/usr/bin build/control
 cd engine
